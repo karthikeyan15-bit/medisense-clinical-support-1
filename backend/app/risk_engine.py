@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from .models import HealthMetric, RiskAssessment
 
 
@@ -88,7 +88,7 @@ class RiskEvaluationEngine:
     @staticmethod
     def _calculate_age(date_of_birth):
         """Calculate age in years from date of birth."""
-        today = datetime.utcnow().date()
+        today = datetime.now(timezone.utc).date()
         age = today.year - date_of_birth.year
         if (today.month, today.day) < (date_of_birth.month, date_of_birth.day):
             age -= 1

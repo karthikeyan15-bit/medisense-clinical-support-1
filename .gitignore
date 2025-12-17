@@ -37,6 +37,9 @@ htmlcov/
 .coverage
 venv/
 env/
+venv*/
+*.pyc
+__pycache__/
 
 # Database
 *.db

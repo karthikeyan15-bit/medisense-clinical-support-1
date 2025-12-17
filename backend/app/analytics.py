@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import func
 from .models import User, HealthMetric, RiskAssessment
 
@@ -18,7 +18,7 @@ class AnalyticsEngine:
         
         all_metrics = HealthMetric.query.all()
         recent_metrics = HealthMetric.query.filter(
-            HealthMetric.recorded_at >= datetime.utcnow() - timedelta(days=30)
+            HealthMetric.recorded_at >= datetime.now(timezone.utc) - timedelta(days=30)
         ).all()
         
         all_assessments = RiskAssessment.query.all()
@@ -55,7 +55,7 @@ class AnalyticsEngine:
             'average_systolic_bp': round(avg_systolic, 1) if avg_systolic else None,
             'average_diastolic_bp': round(avg_diastolic, 1) if avg_diastolic else None,
             'average_heart_rate': round(avg_heart_rate, 1) if avg_heart_rate else None,
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.now(timezone.utc).isoformat(),
         }
 
     @staticmethod

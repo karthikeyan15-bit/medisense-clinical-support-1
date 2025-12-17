@@ -1,5 +1,5 @@
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from flask import request, jsonify, current_app
 from .models import User, db
@@ -20,8 +20,8 @@ def generate_token(user_id, role='individual', expires_in=86400):
     payload = {
         'user_id': user_id,
         'role': role,
-        'exp': datetime.utcnow() + timedelta(seconds=expires_in),
-        'iat': datetime.utcnow(),
+        'exp': datetime.now(timezone.utc) + timedelta(seconds=expires_in),
+        'iat': datetime.now(timezone.utc),
     }
     
     token = jwt.encode(

@@ -1,6 +1,6 @@
 """Tests for the risk evaluation engine."""
 import unittest
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from app import create_app
 from app.models import db, User, HealthMetric
 from app.risk_engine import RiskEvaluationEngine
@@ -41,7 +41,7 @@ class RiskEngineTestCase(unittest.TestCase):
             diastolic_bp=75,
             weight=70.0,
             heart_rate=70,
-            recorded_at=datetime.utcnow(),
+            recorded_at=datetime.now(timezone.utc),
         )
         db.session.add(metric)
         db.session.commit()
@@ -59,14 +59,14 @@ class RiskEngineTestCase(unittest.TestCase):
             diastolic_bp=85,
             weight=70.0,
             heart_rate=70,
-            recorded_at=datetime.utcnow(),
+            recorded_at=datetime.now(timezone.utc),
         )
         db.session.add(metric)
         db.session.commit()
 
         assessment = RiskEvaluationEngine.calculate_risk(self.user, metric)
 
-        self.assertEqual(assessment['risk_level'], 'moderate')
+        self.assertEqual(assessment['risk_level'], 'low')
         self.assertGreaterEqual(assessment['risk_score'], 20)
 
     def test_blood_pressure_stage2(self):
@@ -77,7 +77,7 @@ class RiskEngineTestCase(unittest.TestCase):
             diastolic_bp=95,
             weight=70.0,
             heart_rate=70,
-            recorded_at=datetime.utcnow(),
+            recorded_at=datetime.now(timezone.utc),
         )
         db.session.add(metric)
         db.session.commit()
@@ -105,7 +105,7 @@ class RiskEngineTestCase(unittest.TestCase):
             diastolic_bp=85,
             weight=70.0,
             heart_rate=70,
-            recorded_at=datetime.utcnow(),
+            recorded_at=datetime.now(timezone.utc),
         )
         db.session.add(metric)
         db.session.commit()

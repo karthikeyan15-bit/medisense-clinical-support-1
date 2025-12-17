@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -15,8 +15,8 @@ class User(db.Model):
     last_name = db.Column(db.String(120), nullable=False)
     date_of_birth = db.Column(db.Date, nullable=True)
     role = db.Column(db.String(20), nullable=False, default='individual')
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     health_metrics = db.relationship('HealthMetric', back_populates='user', cascade='all, delete-orphan')
 
@@ -48,9 +48,9 @@ class HealthMetric(db.Model):
     weight = db.Column(db.Float, nullable=True)
     heart_rate = db.Column(db.Integer, nullable=True)
     notes = db.Column(db.Text, nullable=True)
-    recorded_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    recorded_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     user = db.relationship('User', back_populates='health_metrics')
     risk_assessments = db.relationship('RiskAssessment', back_populates='health_metric', cascade='all, delete-orphan')
@@ -77,7 +77,7 @@ class RiskAssessment(db.Model):
     risk_level = db.Column(db.String(20), nullable=False)
     risk_score = db.Column(db.Float, nullable=False)
     factors = db.Column(db.JSON, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     health_metric = db.relationship('HealthMetric', back_populates='risk_assessments')
 
@@ -100,7 +100,7 @@ class HealthReport(db.Model):
     report_type = db.Column(db.String(20), nullable=False)
     summary = db.Column(db.Text, nullable=True)
     file_path = db.Column(db.String(255), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     def to_dict(self):
         return {

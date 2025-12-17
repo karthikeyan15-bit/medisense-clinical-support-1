@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify, current_app
-from datetime import datetime
+from datetime import datetime, timezone
 from .models import User, HealthMetric, RiskAssessment, HealthReport, db
 from .auth import (
     token_required, role_required, authenticate_user, create_user,
@@ -85,7 +85,7 @@ def record_health_metric():
         weight=data.get('weight'),
         heart_rate=data.get('heart_rate'),
         notes=data.get('notes'),
-        recorded_at=datetime.fromisoformat(data['recorded_at']) if 'recorded_at' in data else datetime.utcnow(),
+        recorded_at=datetime.fromisoformat(data['recorded_at']) if 'recorded_at' in data else datetime.now(timezone.utc),
     )
     
     db.session.add(metric)

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from app import create_app
 from app.models import db, User, HealthMetric
 from app.risk_engine import RiskEvaluationEngine
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 
 
 def init_database():
@@ -62,7 +62,7 @@ def init_database():
                 {'systolic_bp': 140, 'diastolic_bp': 90, 'weight': 77.0, 'heart_rate': 76},
             ]
 
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             for i, data in enumerate(metrics_data):
                 metric = HealthMetric(
                     user_id=john.id,
